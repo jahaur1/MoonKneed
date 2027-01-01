@@ -1,6 +1,18 @@
 {
   "cases": [
     {
+      "id": "training-accuracy",
+      "x": [100, 200, 300, 400, 500, 600], "y": [60, 75, 85, 92, 93, 93.5],
+      "curve": "concave", "direction": "increasing", "sensitivity": 1,
+      "expected": { "index": 3, "x": 400, "y": 92 }
+    },
+    {
+      "id": "training-perturbed",
+      "x": [100, 200, 300, 400, 500, 600], "y": [60, 75, 85, 91.6, 93, 93.5],
+      "curve": "concave", "direction": "increasing", "sensitivity": 1,
+      "expected": { "index": 2, "x": 300, "y": 85 }
+    },
+    {
       "id": "cluster-cost",
       "x": [1, 2, 3, 4, 5, 6], "y": [100, 45, 20, 10, 5, 2],
       "curve": "convex", "direction": "decreasing", "sensitivity": 1,
