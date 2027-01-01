@@ -1,45 +1,104 @@
-# MoonKneed · 自动寻找曲线膝点
+# jahaur1/kneed
 
-继续增加训练数据，准确率还能提升多少？MoonKneed 计划将 Python 库 [kneed](https://github.com/arvkevi/kneed) 的离线检测流程移植到 MoonBit，从一组有序观测值中找出收益开始明显放缓的位置。结果保留**原始样本下标与坐标**，也允许返回“未检出”。
+A proposed MoonBit port of Python’s [kneed](https://github.com/arvkevi/kneed).
+Locate the knee or elbow of a sampled curve and recover the original sample
+index, x coordinate and y value.
 
-**初审阶段** · [项目申报草稿](PROPOSAL.md) · [接口与设计](docs/DESIGN.md) · [验收计划](docs/VALIDATION.md) · [样例数据](examples/cases.json)
+[中文申报书](PROPOSAL.md) · [接口设计](docs/DESIGN.md) · [验收计划](docs/VALIDATION.md) · [Example data](examples/cases.json)
 
-这里记录的是预期行为。初审通过后再编写算法，目前没有可安装的包。
+> **API preview** · This proposal describes the intended package and calls.
+> MoonKneed has no installable release or runnable example yet.
 
-## 再标注 100 条训练数据，值得吗？
+The compatibility target is the offline mode of
+[`kneed v0.8.6`](https://github.com/arvkevi/kneed/tree/v0.8.6).
+The port will use the [Kneedle method](https://doi.org/10.1109/ICDCSW.2011.20)
+on the supplied samples without a Python runtime.
 
-假设模型和验证集固定，仅改变训练数据量，得到下面这组示意值。
+## Imports
 
-| 训练样本数 | 准确率 | 每增加 100 条的提升 |
-| ---: | ---: | ---: |
-| 100 | 60% | — |
-| 200 | 75% | 15 个百分点 |
-| 300 | 85% | 10 个百分点 |
-| **400** | **92%** | **7 个百分点** |
-| 500 | 93% | 1 个百分点 |
-| 600 | 93.5% | 0.5 个百分点 |
+After release, add the module dependency and import the package in `moon.pkg`.
 
-从 300 条增加到 400 条，准确率提高了 7 个百分点。再增加 200 条，合计只提高 1.5 个百分点。按凹、递增、`S = 1` 处理，预期膝点在 **400 条**，对应原始下标 3。300 条和 400 条的候选分数很接近，实际决策前值得在这一区间重复训练。[查看推导与扰动样例](docs/VALIDATION.md)
+```moonbit
+import {
+  "jahaur1/kneed" @kneed,
+}
+```
 
-类似的问题还包括选取 PCA 主成分数、筛选光谱特征波段、比较单个超参数的取值，以及权衡推理延迟与模型准确率。输入需能排成一条有意义的曲线。
+## Minimal example
 
-## K-means 示例中，为什么选 3 而不是 5？
+How much does accuracy improve as the training set grows? In this example,
+accuracy rises by 7 percentage points from 300 to 400 samples. The next
+200 samples add only 1.5 points in total.
 
-假设对同一份数据分别尝试 1 到 6 个簇，得到以下一组示意性的簇内平方和。数值越小，样本离所属簇中心越近。
+```moonbit
+let x : Array[Double] = [100.0, 200.0, 300.0, 400.0, 500.0, 600.0]
+let y : Array[Double] = [60.0, 75.0, 85.0, 92.0, 93.0, 93.5]
+let result = @kneed.detect(
+  x, y,
+  curve=Concave,
+  direction=Increasing,
+  sensitivity=1.0,
+)
+```
 
-| 簇数 k | 1 | 2 | **3** | 4 | 5 | 6 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 簇内平方和 | 100 | 45 | **20** | 10 | 5 | 2 |
-| 多加一个簇带来的下降量 | — | 55 | **25** | 10 | 5 | 3 |
+The expected knee is at **400 samples**. The fields below use the original
+units and a zero-based index.
 
-![原始曲线在 k 等于 3 时出现肘点。右图的差值在 3 处达到峰值，直到 5 才跌破确认阈值。](docs/elbow.svg)
+```json
+{ "index": 3, "x": 400.0, "y": 92.0 }
+```
 
-在凸、递减、灵敏度 `S = 1` 的设定下，差值曲线在第 3 个样本达到峰值，到第 5 个样本才跌破阈值。**第 5 个样本提供确认，第 3 个样本才是候选肘点**。预期返回 `index = 2, x = 3, y = 20`。将 `S` 提高到 3，同一条曲线预期不会检出肘点。
+The candidates at 300 and 400 are close. Changing the fourth observation from
+92.0 to 91.6 shifts the expected knee to 300. See the paired
+[reference cases](examples/cases.json) and [derivation](docs/VALIDATION.md).
 
-这个结果可以缩小要复核的参数范围。选择实际簇数时，仍需结合聚类稳定性和业务含义。
+## Find the elbow of a K-means cost curve
 
-## 来源与许可
+Use a convex, decreasing curve for the within-cluster sum of squares.
 
-计划参考 [Satopää 等提出的 Kneedle 方法](https://doi.org/10.1109/ICDCSW.2011.20)，以 [arvkevi/kneed v0.8.6](https://github.com/arvkevi/kneed/tree/v0.8.6) 的归一化、方向变换、差值极值与阈值判定为移植范围。上游采用 [BSD-3-Clause](https://github.com/arvkevi/kneed/blob/v0.8.6/LICENSE) 许可。首版只处理已采样的离线曲线，无需 Python 运行环境。
+```moonbit
+let clusters : Array[Double] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
+let cost : Array[Double] = [100.0, 45.0, 20.0, 10.0, 5.0, 2.0]
+let elbow = @kneed.detect(
+  clusters, cost,
+  curve=Convex,
+  direction=Decreasing,
+  sensitivity=1.0,
+)
+```
 
-本项目采用 [BSD-3-Clause 许可](LICENSE)。训练数据量曲线是项目提案中的示意数据，其余图表与样例为本项目设计，未引入上游代码或数据文件。后续若引入上游材料，将保留对应的版权和许可声明。文档整理与样例设计使用了 AI 辅助。
+![The cost drops sharply through k = 3. The difference curve peaks at 3 and first falls below its threshold at 5.](docs/elbow.svg)
+
+The candidate at `k = 3` is confirmed at `k = 5`. The expected result points
+back to the candidate, with `index = 2`, `x = 3` and `y = 20`. At
+`sensitivity=3.0`, the same data yields no confirmed elbow.
+
+## Detection scope
+
+| Parameter | Planned behavior |
+| --- | --- |
+| `x`, `y` | Equal-length arrays of at least three finite samples. The x values must increase strictly and may be unevenly spaced. |
+| `curve` | `Concave` or `Convex`, selected by the caller. |
+| `direction` | `Increasing` or `Decreasing`, selected by the caller. |
+| `sensitivity` | A positive finite value, default 1.0. A larger value requires a larger drop to confirm a given peak. |
+
+The first release targets a single offline result. Online updates, polynomial
+fitting, automatic curve classification, plotting and multiple knees are outside
+the initial scope.
+
+## Result semantics
+
+- `Ok(Some(knee))` identifies a sample in the original arrays, even when the
+  detector reverses the curve internally.
+- `Ok(None)` means no knee was confirmed. A constant series is one such case.
+- `Err(...)` identifies an input or numerical error, such as repeated x values.
+
+The [15 reference cases](examples/cases.json) cover all four shape and
+direction combinations, threshold equality, missing knees and invalid input.
+
+## License
+
+[BSD-3-Clause](LICENSE). The [upstream license](https://github.com/arvkevi/kneed/blob/v0.8.6/LICENSE)
+is also BSD-3-Clause. The fixtures are illustrative data from the proposal
+and its test plan. AI assisted with documentation and example design.
+No upstream source code or data files are bundled.
