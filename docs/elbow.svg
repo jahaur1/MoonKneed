@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="414" viewBox="0 0 1080 414" role="img" aria-labelledby="title desc">
+  <title id="title">MoonKneed | Finding the elbow at k = 3</title>
+  <desc id="desc">Cluster cost decreases from 100 to 2 over six samples. For sensitivity one, the peak in the difference curve at k = 3 is confirmed when the difference first falls below 0.2163 at k = 5.</desc>
+  <rect width="1080" height="414" rx="20" fill="#f6f8fc"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#182c4e">
+    <g fill="#445f92" letter-spacing="2" font-weight="700" font-size="15">
+      <text x="42" y="40">01   /   OBSERVATIONS</text>
+      <text x="589" y="40">02   /   CONFIRMATION</text>
+    </g>
+    <g font-size="26" font-weight="700">
+      <text x="42" y="76">Within-cluster sum of squares</text>
+      <text x="589" y="76">Difference curve, S = 1</text>
+    </g>
+    <path d="M540 32V382" stroke="#ced7e6"/>
+    <g stroke="#d4deec" fill="none">
+      <path d="M86 102H466M86 157H466M86 212H466M86 267H466M86 322H466"/>
+      <path d="M634 102H1014M634 146H1014M634 190H1014M634 234H1014M634 278H1014M634 322H1014"/>
+    </g>
+    <g stroke="#9aaac2" stroke-width="1.5" fill="none">
+      <path d="M86 102V322H466M634 102V322H1014"/>
+    </g>
+    <g font-size="16" fill="#526584" text-anchor="end">
+      <text x="71" y="108">100</text><text x="71" y="163">75</text>
+      <text x="71" y="218">50</text><text x="71" y="273">25</text><text x="71" y="328">0</text>
+      <text x="619" y="108">0.5</text><text x="619" y="152">0.4</text>
+      <text x="619" y="196">0.3</text><text x="619" y="240">0.2</text>
+      <text x="619" y="284">0.1</text><text x="619" y="328">0</text>
+    </g>
+    <g text-anchor="middle" font-size="17" fill="#526584">
+      <text x="86" y="349">1</text><text x="162" y="349">2</text><text x="238" y="349" font-weight="700" fill="#7441ba">3</text>
+      <text x="314" y="349">4</text><text x="390" y="349">5</text><text x="466" y="349">6</text>
+      <text x="634" y="349">1</text><text x="710" y="349">2</text><text x="786" y="349" font-weight="700" fill="#7441ba">3</text>
+      <text x="862" y="349">4</text><text x="938" y="349" font-weight="700" fill="#ad4814">5</text><text x="1014" y="349">6</text>
+      <text x="276" y="386">Number of clusters (k)</text><text x="824" y="386">Number of clusters (k)</text>
+    </g>
+    <path d="M86 102L162 223L238 278L314 300L390 311L466 317.6V322H86Z" fill="#dfe9f9"/>
+    <path d="M238 278V322M786 138.816V259M786 294V322" stroke="#9970d5" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="M786 226.816H1014" fill="none" stroke="#b34b13" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M86 102L162 223L238 278L314 300L390 311L466 317.6M634 322L710 163.061L786 138.816L862 181.918L938 247.469L1014 322" fill="none" stroke="#325fa9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#325fa9" stroke="#f6f8fc" stroke-width="2">
+      <circle cx="86" cy="102" r="6"/><circle cx="162" cy="223" r="6"/>
+      <circle cx="314" cy="300" r="6"/><circle cx="390" cy="311" r="6"/><circle cx="466" cy="317.6" r="6"/>
+      <circle cx="634" cy="322" r="6"/><circle cx="710" cy="163.061" r="6"/>
+      <circle cx="862" cy="181.918" r="6"/><circle cx="1014" cy="322" r="6"/>
+    </g>
+    <g fill="#7441ba" stroke="#f6f8fc" stroke-width="3">
+      <circle cx="238" cy="278" r="9"/><circle cx="786" cy="138.816" r="9"/>
+    </g>
+    <path d="M938 237.469L948 247.469L938 257.469L928 247.469Z" fill="#b34b13" stroke="#f6f8fc" stroke-width="2"/>
+    <g font-size="18" font-weight="700" fill="#6733a9">
+      <text x="257" y="251">Elbow (3, 20)</text>
+      <text x="786" y="121" text-anchor="middle">Peak 0.4163</text>
+    </g>
+    <path d="M244 270L254 257" fill="none" stroke="#7441ba" stroke-width="1.6"/>
+    <g font-size="17" font-weight="600" fill="#a74010">
+      <text x="1009" y="214" text-anchor="end">0.2163</text>
+      <text x="923" y="283" text-anchor="end">Confirmed at k = 5</text>
+    </g>
+    <path d="M916 269L932 254" fill="none" stroke="#b34b13" stroke-width="1.8"/>
+  </g>
+</svg>
